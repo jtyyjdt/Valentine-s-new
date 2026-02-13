@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Infinite Story - Ultra Finale</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:'Segoe UI',sans-serif;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,0,150,0.2), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(0,150,255,0.2), transparent 40%),
+    radial-gradient(circle at 50% 10%, rgba(120,0,255,0.15), transparent 50%),
+    radial-gradient(circle at center,#050010 0%, #000428 50%, #120022 100%);
+  color:white;
+}
+
+body::before{
+  content:"";
+  position:absolute;
+  width:200%;
+  height:200%;
+  background:radial-gradient(white 1px, transparent 1px);
+  background-size:80px 80px;
+  opacity:0.1;
+  animation:stars 300s linear infinite;
+}
+@keyframes stars{
+  from{transform:translate(0,0);}
+  to{transform:translate(-1600px,-1600px);}
+}
+
+canvas{
+  position:absolute;
+  top:0;
+  left:0;
+  pointer-events:none;
+  z-index:0;
+}
+
+.card{
+  position:absolute;
+  width:75%;
+  max-width:340px;
+  padding:30px 25px;
+  border-radius:30px;
+  text-align:center;
+  background:linear-gradient(145deg,rgba(255,255,255,0.25),rgba(255,255,255,0.05));
+  backdrop-filter:blur(55px);
+  border:1px solid rgba(255,255,255,0.5);
+  box-shadow:0 0 140px rgba(200,0,255,0.6), inset 0 0 60px rgba(255,255,255,0.25);
+  opacity:0;
+  transform:scale(0.9);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.25,.8,.25,1);
+  pointer-events:none;
+  z-index:2;
+}
+
+.card.active{
+  opacity:1;
+  transform:scale(1);
+  pointer-events:auto;
+}
+
+.card#card4.active{
+  animation:cardPulse 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes cardPulse{
+  0%{transform:scale(0.98);}
+  50%{transform:scale(1.02);}
+  100%{transform:scale(0.98);}
+}
+
+.card::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-100%;
+  width:60%;
+  height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,0.6),transparent);
+  transform:skewX(-20deg);
+  animation:shine 6s infinite;
+}
+
+@keyframes shine{
+  0%{left:-100%;}
+  50%{left:150%;}
+  100%{left:150%;}
+}
+
+.message{
+  font-size:16px;
+  line-height:1.9;
+  min-height:220px;
+  color:#ffe6ff;
+  text-shadow:0 0 30px rgba(255,120,255,0.9);
+}
+
+.message.glow{
+  animation:glowText 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes glowText{
+  0%{text-shadow:0 0 15px #ff80ff,0 0 25px #ff99ff;}
+  50%{text-shadow:0 0 25px #ffccff,0 0 40px #ff66ff;}
+  100%{text-shadow:0 0 15px #ff80ff,0 0 25px #ff99ff;}
+}
+
+button{
+  margin-top:20px;
+  padding:12px 30px;
+  border:none;
+  border-radius:50px;
+  font-size:14px;
+  cursor:pointer;
+  color:white;
+  font-weight:bold;
+  background:linear-gradient(90deg,#ff00cc,#6600ff,#ff3366);
+  box-shadow:0 0 50px rgba(255,0,200,0.7);
+  transition:0.3s;
+}
+button:hover{
+  transform:scale(1.08);
+}
+</style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div id="card1" class="card active">
+  <div id="msg1" class="message glow"></div>
+  <button onclick="nextCard(1)">Begin Our Forever ✨</button>
+</div>
+
+<div id="card2" class="card">
+  <div id="msg2" class="message glow"></div>
+  <button onclick="nextCard(2)">To The Next Chapter 💫</button>
+</div>
+
+<div id="card3" class="card">
+  <div id="msg3" class="message glow"></div>
+  <button onclick="nextCard(3)">See My Heart 💖</button>
+</div>
+
+<div id="card4" class="card">
+  <div id="msg4" class="message glow"></div>
+</div>
+
+<audio id="bgMusic" src="tera_ban_jaunga.mp3" autoplay loop></audio>
+
+<script>
+const texts = [
+`From the moment you entered my life, everything became magical. 🌙✨  
+You didn’t just become my love… you became my home, my happiness, my everything.  
+With you, even the quietest moments feel like a symphony of stars.`,
+
+`Loving you is not just a feeling… it’s the most beautiful choice my heart ever made.  
+Every heartbeat whispers your name.  
+Every dream begins and ends with you.  
+You are my today, my tomorrow, and every forever in between. 💞`,
+
+`Thank you for loving me,  
+for choosing me,  
+for turning every moment into a memory. ❤️`,
+
+`My dearest love, thank you for being my endless joy and my safest haven.  
+For every smile, every embrace, every whispered word that fills my heart with happiness.  
+You are my everything—my past, my present, my forever.  
+I promise to cherish, adore, and love you endlessly, as our souls entwine through every sunrise and starry night. 💍✨❤️  
+With you, even fireworks pale in comparison to the brilliance of your love.`
+];
+
+function typeWriter(text, element){
+  let i=0;
+  element.innerHTML="";
+  let speed=25;
+  function typing(){
+    if(i<text.length){
+      element.innerHTML += text.charAt(i);
+      i++;
+      setTimeout(typing,speed);
+    }
+  }
+  typing();
+}
+
+function nextCard(num){
+  document.getElementById("card"+num).classList.remove("active");
+  document.getElementById("card"+(num+1)).classList.add("active");
+  typeWriter(texts[num], document.getElementById("msg"+(num+1)));
+  if(num===3){
+    startFireworks();
+    document.getElementById("bgMusic").play(); // ensure song continues
+  }
+}
+
+typeWriter(texts[0], document.getElementById("msg1"));
+
+/* FIREWORKS ENGINE */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+let fireworks = [];
+let particles = [];
+let shootingStars = [];
+
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+function randomColor(){
+  const colors = ["#ff3b3b","#ffd93b","#3bff6f","#3bd9ff","#a83bff","#ff3bd1","#ffff33"];
+  return colors[Math.floor(Math.random()*colors.length)];
+}
+
+function createFirework(){
+  const delay = Math.random()*2500 + 2000;
+  setTimeout(()=>{
+    const x = Math.random()*canvas.width;
+    const y = Math.random()*canvas.height*0.4+50;
+    fireworks.push({x:x,y:y,color:randomColor()});
+  }, delay);
+}
+
+function burst(x,y,color){
+  const count = 120;
+  for(let i=0;i<count;i++){
+    const angle = Math.random()*2*Math.PI;
+    const speed = Math.random()*3+1.2;
+    particles.push({
+      x:x,
+      y:y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      alpha:1,
+      color:color,
+      size:Math.random()*2+1.5
+    });
+  }
+}
+
+function createShootingStar(){
+  shootingStars.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height*0.3,
+    length: Math.random()*80+50,
+    speed: Math.random()*5+3,
+    color: "white",
+    alpha:1
+  });
+}
+
+function animate(){
+  ctx.fillStyle="rgba(0,0,15,0.15)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  fireworks.forEach((f,i)=>{
+    burst(f.x,f.y,f.color);
+    fireworks.splice(i,1);
+  });
+
+  particles.forEach((p,i)=>{
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.vy+=0.02;
+    p.alpha-=0.008;
+    ctx.globalAlpha=p.alpha;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha=1;
+    if(p.alpha<=0) particles.splice(i,1);
+  });
+
+  shootingStars.forEach((s,i)=>{
+    s.x+=s.speed;
+    s.y+=0.5;
+    s.alpha-=0.01;
+    ctx.globalAlpha=s.alpha;
+    ctx.strokeStyle=s.color;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(s.x,s.y);
+    ctx.lineTo(s.x-s.length,s.y-s.length*0.2);
+    ctx.stroke();
+    ctx.globalAlpha=1;
+    if(s.alpha<=0) shootingStars.splice(i,1);
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+function startFireworks(){
+  setInterval(createFirework,1800);
+  setInterval(createShootingStar,2500);
+}
+</script>
+</body>
+</html>

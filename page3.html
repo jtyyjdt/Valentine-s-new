@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page 3 - Romantic Night</title>
+<style>
+body{margin:0;padding:0;overflow:hidden;font-family:'Poppins',sans-serif;
+      background:linear-gradient(#0a0015,#10001f);}
+canvas{position:absolute;top:0;left:0;z-index:0;}
+
+/* Card Glass + Glowing + Floating */
+.card{
+  position:absolute; z-index:5; width:80%; max-width:380px; padding:35px 25px;
+  border-radius:25px; background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(70px) saturate(180%);
+  border:2px solid rgba(255,255,255,0.25);
+  box-shadow:0 0 180px rgba(255,182,193,0.9), inset 0 0 100px rgba(255,105,180,0.6);
+  text-align:center; opacity:0; transition:1s ease;
+  top:60%; left:50%; transform:translate(-50%,-50%);
+  animation:cardFloat 6s ease-in-out infinite alternate;
+}
+@keyframes cardFloat{0%{transform:translate(-50%,-50%) translateY(0px);}100%{transform:translate(-50%,-50%) translateY(-12px);}}
+.card.show{opacity:1;}
+.card::before{
+  content:""; position:absolute; inset:-2px; border-radius:27px;
+  background:linear-gradient(45deg,#ff99ff,#ff66cc,#ffb3d9,#ff3399);
+  background-size:400% 400%; animation:borderGlow 6s linear infinite; z-index:-1;
+}
+@keyframes borderGlow{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.name{font-size:clamp(18px,4vw,22px); margin-bottom:12px; color:#330033; text-shadow:0 0 25px #ff99ff;}
+#message{font-size:clamp(15px,4vw,17px); line-height:1.3; white-space:pre-wrap;
+         color:#001122; text-shadow:0 0 25px #ffccff,0 0 35px #ff99ff; min-height:220px;}
+
+/* Buttons */
+.startBtn,.nextBtn{
+  padding:12px 28px; border:none; border-radius:30px; cursor:pointer;
+  font-size:16px; font-weight:bold;
+  background:linear-gradient(45deg,#ff66cc,#ff3399,#ff99cc);
+  color:white; box-shadow:0 0 50px #ff66cc, 0 0 70px #ff99cc;
+  transition:0.3s;
+}
+.startBtn{position:absolute; z-index:10; left:50%; top:45%; transform:translate(-50%,-50%);}
+.startBtn:hover,.nextBtn:hover{transform:scale(1.1); box-shadow:0 0 70px #ff66cc, 0 0 90px #ff99cc;}
+.nextBtn{margin-top:16px; display:none;}
+
+/* I Love You Darling Animation */
+.loveBurst{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(0);
+  font-size:clamp(35px,10vw,45px); font-weight:bold;
+  color:#ff3399; text-shadow:0 0 200px #ff66cc,0 0 220px #ff99cc; 
+  opacity:0; animation:burst 2s forwards ease-out; z-index:20;
+}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(0);opacity:0;}50%{transform:translate(-50%,-50%) scale(1.3);opacity:1;}100%{transform:translate(-50%,-50%) scale(1);opacity:1;}}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<button class="startBtn" onclick="startStory()">Open My Heart 💌</button>
+
+<div class="card" id="card">
+  <div class="name">A Night That Glows For Us ✨</div>
+  <div id="message"></div>
+  <button class="nextBtn" id="nextBtn" onclick="nextPage()">Step Into Forever ➜</button>
+</div>
+
+<audio id="bgMusic" src="tera_ban_jaunga.mp3" autoplay loop></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
+<script>
+// PIXI for stars, rain, hearts
+let app = new PIXI.Application({width:window.innerWidth,height:window.innerHeight,transparent:true});
+document.body.appendChild(app.view);
+app.view.style.position="absolute"; app.view.style.top=0; app.view.style.left=0; app.view.style.zIndex=0;
+
+// Stars
+for(let i=0;i<80;i++){
+  let s = new PIXI.Graphics();
+  let size=Math.random()*2+0.5;
+  s.beginFill(0xFFFFFF,Math.random()); s.drawCircle(0,0,size); s.endFill();
+  s.x=Math.random()*app.screen.width; s.y=Math.random()*app.screen.height;
+  app.stage.addChild(s);
+}
+
+// Rain
+for(let i=0;i<80;i++){
+  let drop = new PIXI.Graphics();
+  drop.beginFill(0xFFFFFF,0.3); drop.drawRect(0,0,2+Math.random()*1.2,12+Math.random()*5); drop.endFill();
+  drop.x=Math.random()*app.screen.width; drop.y=Math.random()*app.screen.height;
+  drop.speed=14+Math.random()*2; drop.glow=0.6+Math.random()*0.4;
+  app.stage.addChild(drop);
+  app.ticker.add(()=>{drop.y+=drop.speed; drop.alpha=0.3+Math.sin(performance.now()/500+drop.x)*0.4*drop.glow;if(drop.y>app.screen.height)drop.y=-20;});
+}
+
+// Heart Emoji Rain
+const emojis=["💖","❤️"];
+for(let i=0;i<15;i++){
+  let style=new PIXI.TextStyle({fontFamily:"Arial",fontSize:16});
+  let e=new PIXI.Text(emojis[Math.floor(Math.random()*emojis.length)],style);
+  e.x=Math.random()*app.screen.width; e.y=Math.random()*app.screen.height; e.speed=1.5+Math.random()*1;
+  app.stage.addChild(e);
+  app.ticker.add(()=>{e.y+=e.speed;if(e.y>app.screen.height){e.y=-20;e.x=Math.random()*app.screen.width;}});
+}
+
+// Romantic Message
+const fullMessage=`Beneath the velvet sky,  
+your eyes sparkle like constellations,  
+
+my heart whispers secrets only to you.  
+
+Every raindrop hums your name,  
+every breeze carries your laughter,  
+
+the night itself dances for our love.  
+
+You are my moon, my sun, my eternal flame,  
+my sweetest dream in this infinite universe. ❤️
+
+Forever entwined in this cosmic embrace,  
+every heartbeat echoes our love tonight.`;
+
+// Typewriter
+function typeWriterSmooth(element,text,callback){
+    let buffer=""; let index=0;
+    function step(){
+        if(index<text.length){
+            buffer+=text[index]=='\n'?'<br>':text[index];
+            if(index%3===0) element.innerHTML=buffer;
+            index++;
+            requestAnimationFrame(step);
+        }else if(callback) callback();
+    }
+    step();
+}
+
+function startStory(){
+  document.querySelector(".startBtn").style.display="none";
+  document.getElementById("card").classList.add("show");
+  let music=document.getElementById("bgMusic");
+  music.play(); // continuous from page 2
+  let msg=document.getElementById("message");
+  msg.innerHTML="";
+  typeWriterSmooth(msg,fullMessage,showLove);
+}
+
+function showLove(){
+  let love=document.createElement("div");
+  love.className="loveBurst"; 
+  love.innerText="I LOVE YOU Darling 💖"; 
+  document.getElementById("card").appendChild(love);
+  document.getElementById("nextBtn").style.display="inline-block";
+}
+
+function nextPage(){window.location.href="page4.html";}
+window.addEventListener("resize",()=>{app.renderer.resize(window.innerWidth,window.innerHeight);});
+</script>
+</body>
+</html>

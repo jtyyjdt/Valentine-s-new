@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Journey 💖</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#fbc2eb,#a6c1ee,#fcd1d1,#a1ffce);
+  background-size:400% 400%;
+  animation:bgAnimate 30s ease infinite;
+  position:relative;
+  overflow:hidden;
+}
+@keyframes bgAnimate{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* Card */
+.card{
+  background:rgba(255,250,250,0.45); 
+  backdrop-filter:blur(22px);
+  border-radius:50px;
+  padding:45px 40px;
+  text-align:center;
+  border:1px solid rgba(0,0,0,0.08);
+  box-shadow:0 0 100px rgba(0,0,0,0.1);
+  max-width:650px;
+  position:relative;
+  z-index:2;
+  animation:cardPop 1s ease-out;
+}
+@keyframes cardPop{
+  0%{transform:scale(0.7);opacity:0;}
+  100%{transform:scale(1);opacity:1;}
+}
+
+/* Headings */
+h1{
+  font-size:30px; 
+  margin-bottom:15px;
+  color:#4B2E83;
+  text-shadow:0 0 5px #ff69b4;
+}
+p{
+  font-size:16px;
+  line-height:1.5; 
+  color:#3b0a54;
+  text-shadow:0 0 3px #ffb6c1; 
+  white-space:pre-line;
+}
+
+/* Rain drops */
+.rain{
+  position:absolute;
+  width:2px;
+  height:10px;
+  background:rgba(255,182,193,0.5);
+  top:0px;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{top:-10px;opacity:0;}
+  30%{opacity:1;}
+  100%{top:110vh;opacity:0;}
+}
+
+/* Floating hearts & sparkles */
+.heartParticle{
+  position:absolute;
+  font-size:16px; 
+  pointer-events:none;
+  animation:float 6s ease-in-out infinite;
+  opacity:0.85;
+}
+@keyframes float{
+0%{transform:translateY(0) translateX(0);}
+50%{transform:translateY(-25px) translateX(10px);}
+100%{transform:translateY(0) translateX(0);}
+}
+
+/* Sparkles */
+.sparkle{
+  position:absolute;
+  width:3px;
+  height:3px;
+  background:white;
+  border-radius:50%;
+  opacity:0.8;
+  animation:twinkle 3s infinite;
+}
+@keyframes twinkle{
+  0%,100%{opacity:0.2;}
+  50%{opacity:0.9;}
+}
+
+/* Next Page Button */
+.nextBtn{
+  margin-top:20px;
+  padding:12px 45px; 
+  border:none;
+  border-radius:45px;
+  font-size:18px;
+  cursor:pointer;
+  background:linear-gradient(45deg,#7b4397,#dc2430);
+  color:#fff;
+  font-weight:bold;
+  box-shadow:0 0 40px #7b4397,0 0 70px #dc2430;
+  animation:pulse 2s infinite;
+  transition:all 0.3s ease;
+}
+.nextBtn:hover{
+  transform:scale(1.15);
+  box-shadow:0 0 100px #7b4397,0 0 120px #dc2430,0 0 150px #dc2430;
+}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>Our Journey 💖</h1>
+<p id="message"></p>
+<button class="nextBtn" onclick="nextPage()">Continue 💌</button>
+</div>
+
+<!-- Background Music -->
+<audio id="bgMusic" src="tera_ban_jaunga.mp3" autoplay loop></audio>
+
+<script>
+// Romantic & heart-touching message
+const msg = `Every heartbeat whispers your name, my love.  
+Every smile of yours lights up my world, every laugh is my favorite melody.  
+Every glance, every touch, every moment with you is a treasure I hold dear.  
+These memories we create together are wrapped in endless love,  
+I dream of you, I cherish you, and I promise, my heart will always be yours, forever and always. 💞`;
+
+// Typewriter effect
+const msgEl = document.getElementById("message");
+let i=0;
+function typeWriter(){
+  if(i<msg.length){
+    msgEl.innerHTML += msg.charAt(i);
+    i++;
+    setTimeout(typeWriter,55);
+  }
+}
+typeWriter();
+
+// Slow, subtle rain
+for(let i=0;i<50;i++){
+  let drop=document.createElement("div");
+  drop.className="rain";
+  drop.style.left=Math.random()*100+"vw";
+  drop.style.animationDuration=(3+Math.random()*2)+"s";
+  drop.style.height=(8+Math.random()*5)+"px";
+  document.body.appendChild(drop);
+}
+
+// Floating hearts & sparkles (smaller & spread)
+const items=["💖","❤️","✨","💞","🌸"];
+for(let i=0;i<70;i++){
+  let el=document.createElement("div");
+  el.className="heartParticle";
+  el.innerHTML=items[Math.floor(Math.random()*items.length)];
+  el.style.left=Math.random()*100+"vw";
+  el.style.top=Math.random()*100+"vh";
+  el.style.fontSize=(12+Math.random()*10)+"px"; 
+  document.body.appendChild(el);
+}
+
+// Additional sparkles for magical effect
+for(let i=0;i<50;i++){
+  let sp=document.createElement("div");
+  sp.className="sparkle";
+  sp.style.left=Math.random()*100+"vw";
+  sp.style.top=Math.random()*100+"vh";
+  sp.style.width=(2+Math.random()*3)+"px";
+  sp.style.height=(2+Math.random()*3)+"px";
+  document.body.appendChild(sp);
+}
+
+// Next page function
+function nextPage(){ 
+  // Continue music on next page
+  const music=document.getElementById("bgMusic");
+  localStorage.setItem("bgMusicTime", music.currentTime);
+  window.location.href="page3.html"; 
+}
+
+// Resume music if returning from other pages
+window.addEventListener("load",()=>{
+  const music=document.getElementById("bgMusic");
+  const time = localStorage.getItem("bgMusicTime");
+  if(time) music.currentTime = time;
+  music.play();
+});
+</script>
+
+</body>
+</html>
